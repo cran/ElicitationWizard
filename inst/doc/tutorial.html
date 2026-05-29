@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Tutorial: Eliciting Bayesian Priors with ElicitationWizard</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Tutorial: Eliciting Bayesian Priors with
+ElicitationWizard</h1>
+
+
+
+<p>This tutorial walks through a complete prior elicitation session
+using the built-in default example: a hierarchical Poisson-Gamma model
+for adverse event counts in a multi-center clinical trial.</p>
+<hr />
+<div id="setup" class="section level2">
+<h2>Setup</h2>
+<p>Launch the app:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(ElicitationWizard)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">run_elicitation</span>()</span></code></pre></div>
+<p>If you have not set <code>BASE_URL</code> and <code>API_KEY</code> as
+environment variables, expand the <strong>API Connection</strong> panel
+and enter them now.</p>
+<hr />
+</div>
+<div id="step-1-define-the-clinical-context" class="section level2">
+<h2>Step 1 — Define the Clinical Context</h2>
+<p>Expand the <strong>Clinical Context</strong> panel. The default text
+describes a metastatic hormone-resistant prostate cancer (HRPC)
+multi-center RCT. Edit this to match your own study if needed.</p>
+<pre><code>Disease: Metastatic hormone-resistant prostate cancer (HRPC)
+Treatment: Control arm (placebo/standard care)
+Population: Adult oncology patients
+Study: Multi-center RCT</code></pre>
+<p>The clinical context is injected verbatim into every expert’s
+elicitation prompt. Be as specific as possible — endpoint definition,
+patient population, and comparator all influence the prior a domain
+expert would choose.</p>
+<hr />
+</div>
+<div id="step-2-specify-the-model-and-parameters" class="section level2">
+<h2>Step 2 — Specify the Model and Parameters</h2>
+<p>Expand the <strong>Result Expectations</strong> panel. This tells the
+experts exactly which parameters to provide priors for, and in what
+format.</p>
+<p>The default specifies the Poisson-Gamma hierarchical model:</p>
+<pre><code>Model:
+Each patient i in site j has AE count:
+y_ij ~ Poisson(lambda_j)
+Site-specific rates: lambda_j ~ Gamma(alpha, beta)
+REQUIRED: alpha ~ Exponential(rate_alpha), beta ~ Exponential(rate_beta)</code></pre>
+<p>The <code>REQUIRED:</code> line instructs the LLM to provide priors
+specifically for <code>rate_alpha</code> and <code>rate_beta</code>, the
+hyperprior rates of the Exponential distributions on <code>alpha</code>
+and <code>beta</code>.</p>
+<hr />
+</div>
+<div id="step-3-configure-experts" class="section level2">
+<h2>Step 3 — Configure Experts</h2>
+<p>In the <strong>Expert Configuration</strong> section, choose how many
+LLM experts to query (1–4). Each expert is assigned an independent model
+and temperature:</p>
+<ul>
+<li><strong>Model</strong> — select from the available elicitation
+models</li>
+<li><strong>Temperature</strong> — controls response diversity; higher
+values (e.g. <code>1.0</code>) produce more varied priors; lower values
+(e.g. <code>0.1</code>) produce more conservative, deterministic
+responses</li>
+</ul>
+<blockquote>
+<p><strong>Tip:</strong> When using the same model for multiple experts,
+set different temperatures to encourage diverse prior proposals rather
+than identical responses.</p>
+</blockquote>
+<hr />
+</div>
+<div id="step-4-elicit-priors" class="section level2">
+<h2>Step 4 — Elicit Priors</h2>
+<p>Click <strong>Elicit Priors</strong>. All experts are queried in
+parallel — the button is disabled and each expert’s card shows a loading
+spinner until its response arrives.</p>
+<p>When all responses have arrived, the button re-enables and the status
+clears.</p>
+<hr />
+</div>
+<div id="step-5-review-expert-responses" class="section level2">
+<h2>Step 5 — Review Expert Responses</h2>
+<p>Navigate to the <strong>Expert Responses</strong> tab. Each expert’s
+full response is rendered as a card with markdown formatting and LaTeX
+equations (MathJax).</p>
+<p>At the top of the tab, an <strong>Extracted Prior
+Distributions</strong> box shows the distributions parsed from all
+responses — useful for a quick sanity check.</p>
+<div id="generating-stan-code-from-an-expert-response" class="section level3">
+<h3>Generating Stan Code from an Expert Response</h3>
+<p>Click the <strong><code>&lt;/&gt;</code></strong> (code) icon in any
+expert card header to send that expert’s full response plus the model
+specification to the Stan code generation model. The generated Stan
+model appears in a dark card below the panels.</p>
+<hr />
+</div>
+</div>
+<div id="step-6-inspect-the-prior-summary" class="section level2">
+<h2>Step 6 — Inspect the Prior Summary</h2>
+<p>Navigate to the <strong>Prior Summary</strong> tab. This shows:</p>
+<ul>
+<li>A <strong>table</strong> of all parsed distributions with a
+<strong>Valid</strong> column (✓ valid / ⚠ invalid)</li>
+<li>A <strong>density plot</strong> with one subplot per distribution
+family, overlaying all experts’ curves</li>
+</ul>
+<p>Invalid distributions (e.g. out-of-range parameters) are flagged in
+the table and excluded from the density plot.</p>
+<hr />
+</div>
+<div id="step-7-pool-expert-opinions" class="section level2">
+<h2>Step 7 — Pool Expert Opinions</h2>
+<p>Navigate to the <strong>Opinion Pooling</strong> tab. This applies
+<strong>linear opinion pooling</strong>:</p>
+<p><span class="math display">\[f(\theta) = \sum_{i} w_i
+f_i(\theta)\]</span></p>
+<p>with equal weights across all valid experts. Distributions are
+grouped by family and parameter index, so
+e.g. <code>Exponential(rate_alpha)</code> and
+<code>Exponential(rate_beta)</code> are pooled separately.</p>
+<p>The table shows a <strong>Valid</strong> column for each expert row
+and a summary row for the pooled distribution. If any experts are
+excluded (invalid distributions), the pooled row shows “K/N valid”.</p>
+<p>Click <strong>Generate Stan Code</strong> to produce a Stan model
+incorporating the pooled hyperpriors.</p>
+<hr />
+</div>
+<div id="step-8-optional-delphi-iterative-elicitation" class="section level2">
+<h2>Step 8 (Optional) — Delphi Iterative Elicitation</h2>
+<p>The <strong>Delphi Method</strong> tab implements a structured
+consensus process. Instead of a single round, experts iteratively revise
+their priors after seeing each other’s responses.</p>
+<div id="how-it-works" class="section level3">
+<h3>How it works</h3>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="89%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Round</th>
+<th>Expert sees</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Round 1</td>
+<td>Clinical context + model spec only</td>
+</tr>
+<tr class="even">
+<td>Round 2</td>
+<td>Clinical context + model spec + all other experts’ Round 1 parsed
+distributions</td>
+</tr>
+<tr class="odd">
+<td>Round 3</td>
+<td>Clinical context + model spec + all other experts’ Round 2 parsed
+distributions</td>
+</tr>
+</tbody>
+</table>
+<p>Up to <strong>3 rounds</strong> are supported.</p>
+</div>
+<div id="running-a-delphi-session" class="section level3">
+<h3>Running a Delphi session</h3>
+<ol style="list-style-type: decimal">
+<li><p>Click <strong>Run Delphi Round</strong> to start Round 1. Expert
+configuration is locked from this point.</p></li>
+<li><p>Click <strong>Run Delphi Round</strong> again to run Round 2.
+Each expert now receives the other experts’ Round 1 distributions as
+peer feedback.</p></li>
+<li><p>After any round completes, the <strong>Converged
+Distributions</strong> section appears at the bottom, showing the
+current consensus: a table, density plot, and <strong>Generate Stan
+Code</strong> button.</p></li>
+<li><p>Click <strong>Reset</strong> to clear all rounds and start a new
+Delphi session. Expert configuration is unlocked.</p></li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> The Delphi tab is independent from the main
+<strong>Elicit Priors</strong> button. Expert model and count selections
+apply to both, but Delphi rounds must be triggered separately.</p>
+</blockquote>
+<hr />
+</div>
+</div>
+<div id="exporting-results" class="section level2">
+<h2>Exporting Results</h2>
+<div id="stan-model" class="section level3">
+<h3>Stan Model</h3>
+<p>Any of the three <strong>Generate Stan Code</strong> buttons (Expert
+Responses, Opinion Pooling, Delphi) will produce a complete Stan model.
+Copy the code from the dark card — it includes the model structure from
+<strong>Result Expectations</strong> and incorporates the elicited
+hyperpriors.</p>
+</div>
+<div id="downstream-validation" class="section level3">
+<h3>Downstream Validation</h3>
+<p>The generated hyperpriors can be passed directly to Stan as
+<code>rate_alpha</code> and <code>rate_beta</code> data to run
+cross-validation and sample efficiency experiments against real
+data.</p>
+<hr />
+</div>
+</div>
+<div id="troubleshooting" class="section level2">
+<h2>Troubleshooting</h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="48%" />
+<col width="18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“Please provide a Base URL and API Key” notification</td>
+<td>Missing credentials</td>
+<td>Set <code>BASE_URL</code> / <code>API_KEY</code> env vars or fill in
+the API Connection panel</td>
+</tr>
+<tr class="even">
+<td>Expert card shows an error (red)</td>
+<td>API call failed</td>
+<td>Check Base URL format (must end in <code>/v1</code>), API key
+validity, and model availability</td>
+</tr>
+<tr class="odd">
+<td>All distributions marked ⚠ Invalid</td>
+<td>LLM did not follow the required format</td>
+<td>Try a lower temperature, or use a model with stronger
+instruction-following (e.g. MedGemma, Llama-3.3)</td>
+</tr>
+<tr class="even">
+<td>Delphi round 2 shows “partial peer feedback” warning</td>
+<td>One or more Round 1 experts returned no valid distributions</td>
+<td>Review the invalid expert’s response in the round accordion; proceed
+or Reset and re-run</td>
+</tr>
+<tr class="odd">
+<td>No distributions appear in Prior Summary</td>
+<td>Parsing found nothing</td>
+<td>Check that expert responses contain distribution strings in the form
+<code>Family(param1, param2)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
